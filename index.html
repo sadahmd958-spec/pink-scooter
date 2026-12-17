@@ -5,425 +5,341 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pink Scooter - توصيل آمن للسيدات</title>
     
-    <!-- خط تجوال العربي الأنيق -->
-    <link href="https://googleapis.com" rel="stylesheet">
-    
-    <!-- مكتبة أيقونات FontAwesome -->
-    <link rel="stylesheet" href="https://cloudflare.com">
-    
-    <!-- مكتبة خرائط Leaflet المجانية -->
     <link rel="stylesheet" href="https://unpkg.com" />
     <script src="https://unpkg.com"></script>
 
-    <!-- Tailwind CSS للتصميم العصري -->
-    <script src="https://tailwindcss.com"></script>
-
     <style>
-        body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: #f8f5fa;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .pink-gradient {
-            background: linear-gradient(135deg, #d946ef 0%, #9333ea 100%);
-        }
-        .soft-pink-gradient {
-            background: linear-gradient(180deg, #fdf4ff 0%, #fae8ff 100%);
-        }
-        .card-gradient {
-            background: linear-gradient(135deg, #f472b6 0%, #c084fc 100%);
-        }
-        #map {
-            height: 42vh;
-            width: 100%;
-            z-index: 1;
-        }
-        .screen {
-            display: none;
-            min-height: 100vh;
-            padding-bottom: 80px;
-        }
-        .screen.active {
-            display: block;
-        }
-        ::-webkit-scrollbar { display: none; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f3e8ff; display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 430px; background: #ffffff; min-height: 100vh; box-shadow: 0 10px 30px rgba(147, 51, 234, 0.15); position: relative; overflow-x: hidden; }
+        .screen { display: none; min-height: 100vh; padding-bottom: 85px; }
+        .screen.active { display: flex; flex-direction: column; }
+        
+        /* التدرجات اللونية */
+        .pink-gradient { background: linear-gradient(135deg, #d946ef 0%, #9333ea 100%); }
+        .soft-pink-bg { background: linear-gradient(180deg, #fdf4ff 0%, #fae8ff 100%); }
+        .card-gradient { background: linear-gradient(135deg, #f472b6 0%, #c084fc 100%); }
+
+        /* شاشة البداية */
+        .welcome-box { justify-content: space-between; padding: 30px 24px; text-align: center; }
+        .logo-circle { width: 84px; height: 84px; border-radius: 26px; margin: 20px auto; display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: 0 10px 20px rgba(217, 70, 239, 0.3); transform: rotate(-4deg); color: white; }
+        .title { font-size: 28px; font-weight: 800; color: #1f2937; margin-bottom: 10px; }
+        .title span { color: #c026d3; }
+        .subtitle { font-size: 14px; color: #6b7280; line-height: 1.6; padding: 0 10px; }
+        
+        .form-card { background: white; padding: 24px; border-radius: 28px; box-shadow: 0 8px 25px rgba(0,0,0,0.05); text-align: right; margin: 20px 0; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 6px; }
+        .input-group input { width: 100%; padding: 13px 15px; border-radius: 14px; border: 1.5px solid #e5e7eb; background: #f9fafb; font-size: 14px; outline: none; transition: 0.2s; }
+        .input-group input:focus { border-color: #d946ef; background: #fff; }
+        
+        .btn-primary { width: 100%; padding: 15px; border: none; border-radius: 50px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(217, 70, 239, 0.35); transition: 0.2s; }
+        .btn-primary:active { transform: scale(0.97); }
+        .terms { font-size: 11px; color: #9ca3af; }
+
+        /* شاشة الخريطة والرحلة */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.04); z-index: 10; }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: #1f2937; }
+        .brand-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+        .btn-gps { background: #fdf4ff; color: #c026d3; border: 1px solid #f5d0fe; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        .map-wrapper { position: relative; width: 100%; height: 42vh; background: #e5e7eb; }
+        #map { width: 100%; height: 100%; z-index: 1; }
+        .map-hint { position: absolute; bottom: 14px; left: 14px; right: 14px; background: rgba(255,255,255,0.95); padding: 10px 14px; border-radius: 16px; font-size: 12px; color: #374151; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 500; }
+        .btn-reset { color: #ef4444; background: none; border: none; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 12px; }
+
+        .booking-sheet { background: white; border-radius: 28px 28px 0 0; margin-top: -16px; padding: 20px; position: relative; z-index: 10; flex: 1; }
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .sheet-header h2 { font-size: 16px; color: #1f2937; }
+        .dist-badge { background: #f3e8ff; color: #7e22ce; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+        .ride-card { border: 1.5px solid #e5e7eb; border-radius: 18px; padding: 13px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .ride-card.selected { border: 2px solid #d946ef; background: #fdf4ff; }
+        .ride-info { display: flex; align-items: center; gap: 12px; }
+        .ride-emoji { width: 44px; height: 44px; border-radius: 14px; background: #fae8ff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .ride-title { font-size: 14px; font-weight: 700; color: #1f2937; }
+        .ride-desc { font-size: 11px; color: #6b7280; margin-top: 2px; }
+        .ride-price { font-size: 16px; font-weight: 800; color: #1f2937; }
+
+        .checkout-box { padding: 16px; border-radius: 24px; color: white; margin-top: 12px; box-shadow: 0 8px 20px rgba(147, 51, 234, 0.25); }
+        .pay-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 12px; }
+        .pay-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-weight: 700; }
+        .btn-whatsapp { width: 100%; background: white; color: #a21caf; border: none; padding: 13px; border-radius: 50px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        /* شاشة الحساب */
+        .profile-header { padding: 28px 22px 60px; border-radius: 0 0 38px 38px; color: white; text-align: center; }
+        .stats-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 16px; }
+        .stat-pill { background: rgba(255,255,255,0.2); padding: 5px 14px; border-radius: 20px; font-weight: 600; }
+        .avatar { width: 78px; height: 78px; background: white; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        
+        .wallet-card { margin: -40px 22px 20px; padding: 20px; border-radius: 24px; color: white; box-shadow: 0 10px 25px rgba(192, 132, 252, 0.35); }
+        .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 22px; margin-bottom: 22px; }
+        .quick-btn { background: white; border: 1px solid #f3f4f6; padding: 14px 8px; border-radius: 18px; text-align: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .quick-btn span { display: block; font-size: 20px; margin-bottom: 6px; }
+        .quick-btn p { font-size: 11px; font-weight: 700; color: #374151; }
+
+        .menu-list { padding: 0 22px; }
+        .menu-item { background: #f9fafb; padding: 15px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; font-size: 14px; font-weight: 700; color: #374151; }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav { display: none; position: fixed; bottom: 0; width: 100%; max-width: 430px; background: white; border-top: 1px solid #f3f4f6; padding: 10px 0; justify-content: space-around; z-index: 1000; }
+        .bottom-nav.show { display: flex; }
+        .nav-btn { background: none; border: none; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .nav-btn.active { color: #c026d3; }
+        .nav-btn span { font-size: 20px; }
     </style>
 </head>
-<body class="max-w-md mx-auto bg-white shadow-2xl min-h-screen relative">
+<body>
 
-    <!-- ==================== 1. شاشة البداية والتسجيل ==================== -->
-    <div id="welcome-screen" class="screen active soft-pink-gradient flex flex-col justify-between p-6 text-center">
-        <div class="mt-10">
-            <div class="w-20 h-20 pink-gradient rounded-3xl mx-auto flex items-center justify-center shadow-lg mb-6 transform rotate-3">
-                <i class="fa-solid fa-motorcycle text-white text-4xl"></i>
-            </div>
-            <h1 class="text-3xl font-extrabold text-gray-800 leading-tight mb-3">
-                أمانكِ هو <span class="text-fuchsia-600">أولويتنا</span>
-            </h1>
-            <p class="text-gray-500 text-sm px-4 leading-relaxed">
-                كباتن من السيدات فقط، سكوترات مراقبة ومؤمنة بالكامل، لراحة بالكِ في كل مشوار.
-            </p>
+<div class="app-container">
+
+    <!-- 1. شاشة البداية -->
+    <div id="welcome-screen" class="screen active soft-pink-bg welcome-box">
+        <div>
+            <div class="logo-circle pink-gradient">🛵</div>
+            <h1 class="title">أمانكِ هو <span>أولويتنا</span></h1>
+            <p class="subtitle">كباتن من السيدات فقط، سكوترات مراقبة ومؤمنة بالكامل، لراحة بالكِ في كل مشوار.</p>
         </div>
 
-        <div class="bg-white p-6 rounded-3xl shadow-md space-y-4 my-6">
-            <div class="text-right">
-                <label class="text-xs font-bold text-gray-600 mr-1">الاسم الكريم</label>
-                <input type="text" id="user-name-input" placeholder="مثال: سارة أحمد" class="w-full mt-1 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-fuchsia-500 text-sm">
+        <div class="form-card">
+            <div class="input-group">
+                <label>الاسم الكريم</label>
+                <input type="text" id="user-name-input" placeholder="مثال: سارة أحمد">
             </div>
-            <div class="text-right">
-                <label class="text-xs font-bold text-gray-600 mr-1">رقم الواتساب</label>
-                <input type="tel" id="user-phone-input" placeholder="010xxxxxxxx" class="w-full mt-1 px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-fuchsia-500 text-sm text-left" dir="ltr">
+            <div class="input-group">
+                <label>رقم الواتساب</label>
+                <input type="tel" id="user-phone-input" placeholder="010xxxxxxxx" dir="ltr" style="text-align: left;">
             </div>
-            <button onclick="loginUser()" class="w-full pink-gradient text-white font-bold py-3.5 rounded-full shadow-lg hover:opacity-95 transition transform active:scale-95">
-                ابدئي رحلتكِ الآن
-            </button>
+            <button onclick="loginUser()" class="btn-primary pink-gradient">ابدئي رحلتكِ الآن</button>
         </div>
 
-        <p class="text-[11px] text-gray-400">
-            بانضمامكِ إلينا، أنتِ توافقين على شروط الاستخدام وسياسة الخصوصية الخاصة بالسيدات فقط.
-        </p>
+        <p class="terms">بانضمامكِ إلينا، أنتِ توافقين على شروط الاستخدام وسياسة الخصوصية الخاصة بالسيدات فقط.</p>
     </div>
 
-    <!-- ==================== 2. شاشة الخريطة وحجز الرحلة ==================== -->
-    <div id="ride-screen" class="screen bg-white">
-        <!-- الهيدر العلوي -->
-        <div class="bg-white px-4 py-3 flex items-center justify-between shadow-sm relative z-10">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 pink-gradient rounded-full flex items-center justify-center text-white">
-                    <i class="fa-solid fa-motorcycle text-sm"></i>
-                </div>
-                <span class="font-extrabold text-gray-800 text-lg">Pink Scooter</span>
+    <!-- 2. شاشة الخريطة وحجز الرحلة -->
+    <div id="ride-screen" class="screen">
+        <div class="top-bar">
+            <div class="brand">
+                <div class="brand-icon pink-gradient">🛵</div>
+                <span>Pink Scooter</span>
             </div>
-            <button onclick="locateUser()" class="text-xs bg-fuchsia-50 text-fuchsia-600 px-3 py-1.5 rounded-full font-bold flex items-center gap-1">
-                <i class="fa-solid fa-location-crosshairs"></i> موقعي الحالي
-            </button>
+            <button onclick="locateUser()" class="btn-gps">📍 موقعي الحالي</button>
         </div>
 
-        <!-- الخريطة التفاعلية -->
-        <div class="relative">
+        <div class="map-wrapper">
             <div id="map"></div>
-            <div class="absolute bottom-3 right-3 left-3 bg-white/95 backdrop-blur-sm p-2.5 rounded-2xl shadow-md z-[500] text-xs text-gray-600 flex items-center justify-between">
-                <span id="map-instruction"><i class="fa-solid fa-hand-pointer text-fuchsia-600 ml-1"></i> اضغطي على الخريطة لتحديد <b>نقطة الانطلاق</b></span>
-                <button onclick="resetMap()" class="text-red-500 font-bold underline">إعادة</button>
+            <div class="map-hint">
+                <span id="map-instruction">👆 اضغطي على الخريطة لتحديد <b>نقطة الانطلاق</b></span>
+                <button onclick="resetMap()" class="btn-reset">إعادة</button>
             </div>
         </div>
 
-        <!-- تفاصيل الرحلة وخيارات السكوتر -->
-        <div class="p-5 -mt-4 bg-white rounded-t-3xl relative z-10 shadow-inner">
-            <div class="flex justify-between items-center mb-3">
-                <h2 class="font-bold text-gray-800 text-base">تفاصيل الرحلة</h2>
-                <span id="distance-badge" class="text-xs bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full font-bold">المسافة: 0 كم</span>
+        <div class="booking-sheet">
+            <div class="sheet-header">
+                <h2>تفاصيل الرحلة</h2>
+                <span id="distance-badge" class="dist-badge">المسافة: 0 كم</span>
             </div>
 
-            <!-- خيارات السكوتر -->
-            <div class="space-y-2.5 mb-4">
-                <!-- خيار 1 -->
-                <div onclick="selectOption('سكوتر اقتصادي', 6)" id="opt-eco" class="ride-option border-2 border-fuchsia-500 bg-fuchsia-50/40 p-3 rounded-2xl flex items-center justify-between cursor-pointer transition">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 bg-pink-100 rounded-xl flex items-center justify-center text-fuchsia-600 text-xl">
-                            <i class="fa-solid fa-motorcycle"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-gray-800 text-sm">سكوتر اقتصادي (كابتن بنت)</h3>
-                            <p class="text-[11px] text-gray-500">توصيل سريع للمشاوير اليومية</p>
-                        </div>
-                    </div>
-                    <div class="text-left">
-                        <span id="price-eco" class="font-extrabold text-gray-800 text-base">15 ج.م</span>
+            <div onclick="selectOption('سكوتر اقتصادي', 6)" id="opt-eco" class="ride-card selected">
+                <div class="ride-info">
+                    <div class="ride-emoji">🛵</div>
+                    <div>
+                        <div class="ride-title">سكوتر اقتصادي (كابتن بنت)</div>
+                        <div class="ride-desc">توصيل سريع للمشاوير اليومية</div>
                     </div>
                 </div>
-
-                <!-- خيار 2 -->
-                <div onclick="selectOption('سكوتر VIP + خوذة إضافية معقمة', 8)" id="opt-vip" class="ride-option border border-gray-200 p-3 rounded-2xl flex items-center justify-between cursor-pointer transition">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 text-xl">
-                            <i class="fa-solid fa-helmet-safety"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-gray-800 text-sm">سكوتر VIP (خوذة معقمة + غطاء)</h3>
-                            <p class="text-[11px] text-gray-500">أعلى درجات الخصوصية والراحة</p>
-                        </div>
-                    </div>
-                    <div class="text-left">
-                        <span id="price-vip" class="font-extrabold text-gray-800 text-base">20 ج.م</span>
-                    </div>
-                </div>
+                <div id="price-eco" class="ride-price">15 ج.م</div>
             </div>
 
-            <!-- طريقة الدفع وزر التأكيد -->
-            <div class="pink-gradient p-4 rounded-3xl text-white shadow-lg">
-                <div class="flex justify-between items-center text-xs mb-3 px-1">
+            <div onclick="selectOption('سكوتر VIP + خوذة معقمة', 8)" id="opt-vip" class="ride-card">
+                <div class="ride-info">
+                    <div class="ride-emoji" style="background: #f3e8ff;">🪖</div>
+                    <div>
+                        <div class="ride-title">سكوتر VIP (خوذة معقمة + غطاء)</div>
+                        <div class="ride-desc">أعلى درجات الخصوصية والراحة</div>
+                    </div>
+                </div>
+                <div id="price-vip" class="ride-price">20 ج.م</div>
+            </div>
+
+            <div class="checkout-box pink-gradient">
+                <div class="pay-row">
                     <span>طريقة الدفع:</span>
-                    <span class="bg-white/20 px-3 py-1 rounded-full font-bold"><i class="fa-solid fa-money-bill-wave ml-1"></i> كاش / انستاباي</span>
+                    <span class="pay-badge">💵 كاش / انستاباي</span>
                 </div>
-                <button onclick="confirmBooking()" class="w-full bg-white text-fuchsia-700 font-extrabold py-3 rounded-full shadow hover:bg-gray-50 transition active:scale-95">
-                    تأكيد الحجز عبر واتساب
-                </button>
+                <button onclick="confirmBooking()" class="btn-whatsapp">تأكيد الحجز عبر واتساب 💬</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 3. شاشة الملف الشخصي والمحفظة ==================== -->
-    <div id="profile-screen" class="screen bg-gray-50">
-        <!-- الهيدر البنفسجي -->
-        <div class="pink-gradient pt-8 pb-16 px-6 rounded-b-[40px] text-white relative">
-            <div class="flex justify-between items-center text-xs mb-4">
-                <span class="bg-white/20 px-3 py-1 rounded-full">الرحلات (12)</span>
-                <span class="bg-white/20 px-3 py-1 rounded-full"><i class="fa-solid fa-star text-yellow-300 ml-1"></i> 4.9</span>
+    <!-- 3. شاشة الحساب -->
+    <div id="profile-screen" class="screen">
+        <div class="profile-header pink-gradient">
+            <div class="stats-row">
+                <span class="stat-pill">الرحلات (12)</span>
+                <span class="stat-pill">⭐ 4.9</span>
             </div>
-            <div class="flex flex-col items-center">
-                <div class="w-20 h-20 bg-white rounded-full p-1 shadow-md mb-2">
-                    <div class="w-full h-full bg-pink-100 rounded-full flex items-center justify-center text-fuchsia-600 text-3xl">
-                        <i class="fa-solid fa-user-nurse"></i>
-                    </div>
-                </div>
-                <h2 id="profile-name" class="font-bold text-xl">سارة أحمد</h2>
-                <p id="profile-phone" class="text-xs text-pink-100 mt-0.5" dir="ltr">01000000000</p>
+            <div class="avatar">👩🏻‍💼</div>
+            <h2 id="profile-name" style="font-size: 20px; margin-bottom: 4px;">سارة أحمد</h2>
+            <p id="profile-phone" style="font-size: 13px; opacity: 0.9;" dir="ltr">01000000000</p>
+        </div>
+
+        <div class="wallet-card card-gradient">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; margin-bottom: 14px;">
+                <span>محفظة Pink Wallet</span>
+                <span>💳</span>
+            </div>
+            <p style="font-size: 11px; opacity: 0.85;">الرصيد المتاح</p>
+            <h3 style="font-size: 26px; font-weight: 800; margin-top: 4px;">0.00 ج.م</h3>
+        </div>
+
+        <div class="quick-grid">
+            <div onclick="alert('يمكنكِ شحن المحفظة عبر فودافون كاش أو انستاباي عند التواصل مع الدعم.')" class="quick-btn">
+                <span>➕</span><p>شحن رصيد</p>
+            </div>
+            <div onclick="switchScreen('ride-screen')" class="quick-btn">
+                <span>🗺️</span><p>طلب رحلة</p>
+            </div>
+            <div onclick="contactSupport()" class="quick-btn">
+                <span>💬</span><p>الدعم الفني</p>
             </div>
         </div>
 
-        <!-- بطاقة المحفظة -->
-        <div class="px-6 -mt-10">
-            <div class="card-gradient p-5 rounded-3xl text-white shadow-lg">
-                <div class="flex justify-between items-center mb-4">
-                    <span class="text-xs opacity-90">محفظة Pink Wallet</span>
-                    <i class="fa-solid fa-wallet text-lg opacity-80"></i>
-                </div>
-                <p class="text-xs opacity-80">الرصيد المتاح</p>
-                <h3 class="text-2xl font-extrabold mt-1">0.00 ج.م</h3>
+        <div class="menu-list">
+            <div onclick="switchScreen('welcome-screen')" class="menu-item">
+                <span>✏️ تعديل البيانات الشخصية</span><span>⬅️</span>
             </div>
-        </div>
-
-        <!-- أزرار سريعة -->
-        <div class="grid grid-cols-3 gap-3 px-6 mt-5 text-center">
-            <button onclick="alert('يمكنكِ شحن المحفظة عبر فودافون كاش أو انستاباي عند التواصل مع الدعم.')" class="bg-white p-3 rounded-2xl shadow-sm flex flex-col items-center gap-1.5">
-                <div class="w-9 h-9 bg-pink-50 text-fuchsia-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-plus"></i></div>
-                <span class="text-[11px] font-bold text-gray-700">شحن رصيد</span>
-            </button>
-            <button onclick="switchScreen('ride-screen')" class="bg-white p-3 rounded-2xl shadow-sm flex flex-col items-center gap-1.5">
-                <div class="w-9 h-9 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-route"></i></div>
-                <span class="text-[11px] font-bold text-gray-700">طلب رحلة</span>
-            </button>
-            <button onclick="contactSupport()" class="bg-white p-3 rounded-2xl shadow-sm flex flex-col items-center gap-1.5">
-                <div class="w-9 h-9 bg-green-50 text-green-600 rounded-full flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></div>
-                <span class="text-[11px] font-bold text-gray-700">الدعم الفني</span>
-            </button>
-        </div>
-
-        <!-- قائمة الحساب -->
-        <div class="px-6 mt-6 space-y-2.5">
-            <h4 class="text-xs font-bold text-gray-400 mr-1">إعدادات الحساب</h4>
-            <div onclick="switchScreen('welcome-screen')" class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-user-pen text-fuchsia-600"></i>
-                    <span class="text-sm font-bold text-gray-700">تعديل البيانات الشخصية</span>
-                </div>
-                <i class="fa-solid fa-chevron-left text-gray-400 text-xs"></i>
-            </div>
-            <div onclick="alert('جميع الكباتن لدينا سيدات تم التحقق من هويتهن ورخص القيادة الخاصة بهن لضمان أعلى معايير الأمان.')" class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-shield-halved text-fuchsia-600"></i>
-                    <span class="text-sm font-bold text-gray-700">معايير الأمان والخصوصية</span>
-                </div>
-                <i class="fa-solid fa-chevron-left text-gray-400 text-xs"></i>
+            <div onclick="alert('جميع الكباتن لدينا سيدات تم التحقق من هويتهن ورخص القيادة الخاصة بهن لضمان أعلى معايير الأمان.')" class="menu-item">
+                <span>🛡️ معايير الأمان والخصوصية</span><span>⬅️</span>
             </div>
         </div>
     </div>
 
-    <!-- ==================== شريط التنقل السفلي ==================== -->
-    <div id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 px-6 py-2.5 flex justify-around items-center z-50">
-        <button onclick="switchScreen('ride-screen')" id="nav-ride" class="flex flex-col items-center text-fuchsia-600">
-            <i class="fa-solid fa-motorcycle text-lg"></i>
-            <span class="text-[11px] font-bold mt-1">احجزي سكوتر</span>
+    <!-- شريط التنقل -->
+    <div id="bottom-nav" class="bottom-nav">
+        <button onclick="switchScreen('ride-screen')" id="nav-ride" class="nav-btn active">
+            <span>🛵</span>احجزي سكوتر
         </button>
-        <button onclick="switchScreen('profile-screen')" id="nav-profile" class="flex flex-col items-center text-gray-400">
-            <i class="fa-solid fa-user text-lg"></i>
-            <span class="text-[11px] font-bold mt-1">حسابي</span>
+        <button onclick="switchScreen('profile-screen')" id="nav-profile" class="nav-btn">
+            <span>👤</span>حسابي
         </button>
     </div>
 
-    <script>
-        // ================= رقم واتساب الإدارة الخاص بكِ =================
-        const ADMIN_WHATSAPP = "201120161587"; 
-        const BASE_FARE = 10; // فتح العداد بالجنيه
-        // =============================================================
+</div>
 
-        let map, startMarker, endMarker, routeLine;
-        let startCoords = null;
-        let endCoords = null;
-        let distanceKm = 0;
-        let selectedType = "سكوتر اقتصادي";
-        let ratePerKm = 6;
+<script>
+    const ADMIN_WHATSAPP = "201120161587";
+    const BASE_FARE = 10;
 
-        // تسجيل الدخول وحفظ البيانات
-        function loginUser() {
-            const name = document.getElementById('user-name-input').value.trim();
-            const phone = document.getElementById('user-phone-input').value.trim();
+    let map, startMarker, endMarker, routeLine;
+    let startCoords = null, endCoords = null, distanceKm = 0;
+    let selectedType = "سكوتر اقتصادي", ratePerKm = 6;
 
-            if (!name || !phone) {
-                alert("من فضلكِ أدخلي الاسم ورقم الواتساب للمتابعة.");
-                return;
+    function loginUser() {
+        const name = document.getElementById('user-name-input').value.trim();
+        const phone = document.getElementById('user-phone-input').value.trim();
+        if (!name || !phone) { alert("من فضلكِ أدخلي الاسم ورقم الواتساب للمتابعة."); return; }
+        localStorage.setItem('pink_user_name', name);
+        localStorage.setItem('pink_user_phone', phone);
+        document.getElementById('profile-name').innerText = name;
+        document.getElementById('profile-phone').innerText = phone;
+        switchScreen('ride-screen');
+        document.getElementById('bottom-nav').classList.add('show');
+        initMap();
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        document.getElementById('nav-ride').classList.toggle('active', screenId === 'ride-screen');
+        document.getElementById('nav-profile').classList.toggle('active', screenId === 'profile-screen');
+        if (screenId === 'ride-screen' && map) setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    function initMap() {
+        if (map) return;
+        map = L.map('map').setView([30.1311, 31.3190], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+        map.on('click', function(e) {
+            if (!startCoords) {
+                startCoords = e.latlng;
+                startMarker = L.marker(startCoords).addTo(map).bindPopup("نقطة الانطلاق").openPopup();
+                document.getElementById('map-instruction').innerHTML = '🏁 الآن اضغطي لتحديد <b>وجهة الوصول</b>';
+            } else if (!endCoords) {
+                endCoords = e.latlng;
+                endMarker = L.marker(endCoords).addTo(map).bindPopup("وجهة الوصول").openPopup();
+                drawRouteAndCalculate();
+                document.getElementById('map-instruction').innerHTML = '✅ تم تحديد المسار بنجاح!';
             }
+        });
+        locateUser();
+    }
 
-            localStorage.setItem('pink_user_name', name);
-            localStorage.setItem('pink_user_phone', phone);
-            
-            document.getElementById('profile-name').innerText = name;
-            document.getElementById('profile-phone').innerText = phone;
-
-            switchScreen('ride-screen');
-            document.getElementById('bottom-nav').classList.remove('hidden');
-            initMap();
-        }
-
-        // التبديل بين الشاشات
-        function switchScreen(screenId) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-
-            if (screenId === 'ride-screen') {
-                document.getElementById('nav-ride').classList.replace('text-gray-400', 'text-fuchsia-600');
-                document.getElementById('nav-profile').classList.replace('text-fuchsia-600', 'text-gray-400');
-                if (map) setTimeout(() => map.invalidateSize(), 200);
-            } else if (screenId === 'profile-screen') {
-                document.getElementById('nav-profile').classList.replace('text-gray-400', 'text-fuchsia-600');
-                document.getElementById('nav-ride').classList.replace('text-fuchsia-600', 'text-gray-400');
-            }
-        }
-
-        // تهيئة الخريطة
-        function initMap() {
-            if (map) return;
-            map = L.map('map').setView([30.1311, 31.3190], 14);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap'
-            }).addTo(map);
-
-            map.on('click', function(e) {
+    function locateUser() {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                map.setView([lat, lng], 15);
                 if (!startCoords) {
-                    startCoords = e.latlng;
-                    startMarker = L.marker(startCoords).addTo(map).bindPopup("نقطة الانطلاق").openPopup();
-                    document.getElementById('map-instruction').innerHTML = '<i class="fa-solid fa-flag-checkered text-purple-600 ml-1"></i> الآن اضغطي لتحديد <b>وجهة الوصول</b>';
-                } else if (!endCoords) {
-                    endCoords = e.latlng;
-                    endMarker = L.marker(endCoords).addTo(map).bindPopup("وجهة الوصول").openPopup();
-                    drawRouteAndCalculate();
-                    document.getElementById('map-instruction').innerHTML = '<i class="fa-solid fa-circle-check text-green-600 ml-1"></i> تم تحديد المسار بنجاح!';
+                    startCoords = L.latLng(lat, lng);
+                    startMarker = L.marker(startCoords).addTo(map).bindPopup("موقعكِ الحالي").openPopup();
+                    document.getElementById('map-instruction').innerHTML = '🏁 حددنا موقعكِ! اضغطي لتحديد <b>وجهة الوصول</b>';
                 }
             });
-
-            locateUser();
         }
+    }
 
-        // تحديد موقع المستخدمة عبر GPS
-        function locateUser() {
-            if ("geolocation" in navigator) {
-                navigator.geolocation.getCurrentPosition(pos => {
-                    const lat = pos.coords.latitude;
-                    const lng = pos.coords.longitude;
-                    map.setView([lat, lng], 15);
-                    if (!startCoords) {
-                        startCoords = L.latLng(lat, lng);
-                        startMarker = L.marker(startCoords).addTo(map).bindPopup("موقعكِ الحالي").openPopup();
-                        document.getElementById('map-instruction').innerHTML = '<i class="fa-solid fa-flag-checkered text-purple-600 ml-1"></i> حددنا موقعكِ! اضغطي لتحديد <b>وجهة الوصول</b>';
-                    }
-                });
-            }
+    function drawRouteAndCalculate() {
+        if (routeLine) map.removeLayer(routeLine);
+        routeLine = L.polyline([startCoords, endCoords], {color: '#d946ef', weight: 4, dashArray: '8, 8'}).addTo(map);
+        map.fitBounds(routeLine.getBounds(), {padding: [40, 40]});
+        const straightDist = startCoords.distanceTo(endCoords) / 1000;
+        distanceKm = (straightDist * 1.3).toFixed(1);
+        document.getElementById('distance-badge').innerText = `المسافة: ${distanceKm} كم`;
+        document.getElementById('price-eco').innerText = `${Math.max(15, Math.round(BASE_FARE + (distanceKm * 6)))} ج.م`;
+        document.getElementById('price-vip').innerText = `${Math.max(20, Math.round(BASE_FARE + (distanceKm * 8)))} ج.م`;
+    }
+
+    function selectOption(type, rate) {
+        selectedType = type; ratePerKm = rate;
+        document.getElementById('opt-eco').classList.toggle('selected', rate === 6);
+        document.getElementById('opt-vip').classList.toggle('selected', rate === 8);
+    }
+
+    function resetMap() {
+        if (startMarker) map.removeLayer(startMarker);
+        if (endMarker) map.removeLayer(endMarker);
+        if (routeLine) map.removeLayer(routeLine);
+        startCoords = null; endCoords = null; distanceKm = 0;
+        document.getElementById('distance-badge').innerText = `المسافة: 0 كم`;
+        document.getElementById('price-eco').innerText = `15 ج.م`;
+        document.getElementById('price-vip').innerText = `20 ج.م`;
+        document.getElementById('map-instruction').innerHTML = '👆 اضغطي على الخريطة لتحديد <b>نقطة الانطلاق</b>';
+    }
+
+    function confirmBooking() {
+        if (!startCoords || !endCoords) { alert("من فضلكِ حددي نقطة الانطلاق ووجهة الوصول على الخريطة أولاً."); return; }
+        const name = localStorage.getItem('pink_user_name') || "عميلة";
+        const phone = localStorage.getItem('pink_user_phone') || "";
+        const finalPrice = Math.max(ratePerKm === 6 ? 15 : 20, Math.round(BASE_FARE + (distanceKm * ratePerKm)));
+        const startLink = `https://google.com{startCoords.lat},${startCoords.lng}`;
+        const endLink = `https://google.com{endCoords.lat},${endCoords.lng}`;
+        const message = `*طلب رحلة جديدة - Pink Scooter* 🛵💖%0A%0A👤 *الاسم:* ${name}%0A📱 *الموبايل:* ${phone}%0A🛵 *النوع:* ${selectedType}%0A📏 *المسافة:* ${distanceKm} كم%0A💰 *التكلفة:* ${finalPrice} ج.م%0A%0A📍 *الانطلاق:*%0A${startLink}%0A%0A🏁 *الوصول:*%0A${endLink}`;
+        window.open(`https://wa.me{ADMIN_WHATSAPP}?text=${message}`, '_blank');
+    }
+
+    function contactSupport() {
+        window.open(`https://wa.me{ADMIN_WHATSAPP}?text=مرحباً، أحتاج إلى مساعدة في تطبيق Pink Scooter`, '_blank');
+    }
+
+    window.onload = function() {
+        const savedName = localStorage.getItem('pink_user_name');
+        const savedPhone = localStorage.getItem('pink_user_phone');
+        if (savedName && savedPhone) {
+            document.getElementById('user-name-input').value = savedName;
+            document.getElementById('user-phone-input').value = savedPhone;
         }
-
-        // رسم الخط وحساب المسافة والسعر
-        function drawRouteAndCalculate() {
-            if (routeLine) map.removeLayer(routeLine);
-            routeLine = L.polyline([startCoords, endCoords], {color: '#d946ef', weight: 4, dashArray: '8, 8'}).addTo(map);
-            map.fitBounds(routeLine.getBounds(), {padding: [40, 40]});
-
-            const straightDist = startCoords.distanceTo(endCoords) / 1000;
-            distanceKm = (straightDist * 1.3).toFixed(1);
-
-            document.getElementById('distance-badge').innerText = `المسافة: ${distanceKm} كم`;
-            updatePrices();
-        }
-
-        function updatePrices() {
-            const ecoPrice = Math.max(15, Math.round(BASE_FARE + (distanceKm * 6)));
-            const vipPrice = Math.max(20, Math.round(BASE_FARE + (distanceKm * 8)));
-            document.getElementById('price-eco').innerText = `${ecoPrice} ج.م`;
-            document.getElementById('price-vip').innerText = `${vipPrice} ج.م`;
-        }
-
-        // اختيار نوع السكوتر
-        function selectOption(type, rate) {
-            selectedType = type;
-            ratePerKm = rate;
-
-            document.querySelectorAll('.ride-option').forEach(el => {
-                el.classList.remove('border-2', 'border-fuchsia-500', 'bg-fuchsia-50/40');
-                el.classList.add('border', 'border-gray-200');
-            });
-
-            const activeId = rate === 6 ? 'opt-eco' : 'opt-vip';
-            const activeEl = document.getElementById(activeId);
-            activeEl.classList.remove('border', 'border-gray-200');
-            activeEl.classList.add('border-2', 'border-fuchsia-500', 'bg-fuchsia-50/40');
-        }
-
-        // إعادة تعيين الخريطة
-        function resetMap() {
-            if (startMarker) map.removeLayer(startMarker);
-            if (endMarker) map.removeLayer(endMarker);
-            if (routeLine) map.removeLayer(routeLine);
-            startCoords = null;
-            endCoords = null;
-            distanceKm = 0;
-            document.getElementById('distance-badge').innerText = `المسافة: 0 كم`;
-            document.getElementById('price-eco').innerText = `15 ج.م`;
-            document.getElementById('price-vip').innerText = `20 ج.م`;
-            document.getElementById('map-instruction').innerHTML = '<i class="fa-solid fa-hand-pointer text-fuchsia-600 ml-1"></i> اضغطي على الخريطة لتحديد <b>نقطة الانطلاق</b>';
-        }
-
-        // إرسال الحجز عبر واتساب
-        function confirmBooking() {
-            if (!startCoords || !endCoords) {
-                alert("من فضلكِ حددي نقطة الانطلاق ووجهة الوصول على الخريطة أولاً.");
-                return;
-            }
-
-            const name = localStorage.getItem('pink_user_name') || "عميلة";
-            const phone = localStorage.getItem('pink_user_phone') || "";
-            const finalPrice = Math.max(ratePerKm === 6 ? 15 : 20, Math.round(BASE_FARE + (distanceKm * ratePerKm)));
-
-            const startLink = `https://google.com{startCoords.lat},${startCoords.lng}`;
-            const endLink = `https://google.com{endCoords.lat},${endCoords.lng}`;
-
-            const message = `*طلب رحلة جديدة - Pink Scooter* 🛵💖%0A%0A` +
-                            `👤 *الاسم:* ${name}%0A` +
-                            `📱 *الموبايل:* ${phone}%0A` +
-                            `🛵 *النوع:* ${selectedType}%0A` +
-                            `📏 *المسافة التقريبية:* ${distanceKm} كم%0A` +
-                            `💰 *التكلفة التقديرية:* ${finalPrice} ج.م%0A%0A` +
-                            `📍 *نقطة الانطلاق:*%0A${startLink}%0A%0A` +
-                            `🏁 *وجهة الوصول:*%0A${endLink}`;
-
-            window.open(`https://wa.me{ADMIN_WHATSAPP}?text=${message}`, '_blank');
-        }
-
-        function contactSupport() {
-            window.open(`https://wa.me{ADMIN_WHATSAPP}?text=مرحباً، أحتاج إلى مساعدة في تطبيق Pink Scooter`, '_blank');
-        }
-
-        // استرجاع البيانات المسجلة
-        window.onload = function() {
-            const savedName = localStorage.getItem('pink_user_name');
-            const savedPhone = localStorage.getItem('pink_user_phone');
-            if (savedName && savedPhone) {
-                document.getElementById('user-name-input').value = savedName;
-                document.getElementById('user-phone-input').value = savedPhone;
-            }
-        };
-    </script>
+    };
+</script>
 </body>
 </html>
